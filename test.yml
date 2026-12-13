@@ -1,0 +1,37 @@
+name: MINI GTA — первый бот-тестировщик
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Скачать файлы репозитория
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Установить Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Запустить бота №1
+        run: node bot-test.js
+
+      - name: Сохранить видео, скриншоты и отчёт
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-gta-bot1-results
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
